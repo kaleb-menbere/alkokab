@@ -3,55 +3,213 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import { useState, useEffect } from "react";
 
-function FloatingPaths({ position }) {
-  const paths = Array.from({ length: 36 }, (_, i) => ({
-    id: i,
-    d: `M-${380 - i * 5 * position} -${189 + i * 6}C-${
-      380 - i * 5 * position
-    } -${189 + i * 6} -${312 - i * 5 * position} ${216 - i * 6} ${
-      152 - i * 5 * position
-    } ${343 - i * 6}C${616 - i * 5 * position} ${470 - i * 6} ${
-      684 - i * 5 * position
-    } ${875 - i * 6} ${684 - i * 5 * position} ${875 - i * 6}`,
-    color: `rgba(15,23,42,${0.1 + i * 0.03})`,
-    width: 0.5 + i * 0.03,
-  }));
+// Cybercore Background Component
+function CybercoreBackground({ beamCount = 70 }) {
+  const [beams, setBeams] = useState([]);
+
+  useEffect(() => {
+    const generated = Array.from({ length: beamCount }).map((_, i) => {
+      const riseDur = Math.random() * 3 + 5;
+      const type = Math.random() < 0.15 ? 'secondary' : 'primary';
+      return {
+        id: i,
+        type,
+        style: {
+          left: `${Math.random() * 100}%`,
+          width: `${Math.floor(Math.random() * 2) + 1}px`,
+          animationDelay: `${Math.random() * 6}s`,
+          animationDuration: `${riseDur}s, ${riseDur}s`,
+        },
+      };
+    });
+    setBeams(generated);
+  }, [beamCount]);
 
   return (
-    <div className="absolute inset-0 pointer-events-none">
-      <svg
-        className="w-full h-full"
-        viewBox="0 0 696 316"
-        fill="none"
-        style={{ color: 'rgba(255, 215, 0, 0.1)' }}
-      >
-        <title>Background Paths</title>
-        {paths.map((path) => (
-          <motion.path
-            key={path.id}
-            d={path.d}
-            stroke="currentColor"
-            strokeWidth={path.width}
-            strokeOpacity={0.1 + path.id * 0.03}
-            initial={{ pathLength: 0.3, opacity: 0.6 }}
-            animate={{
-              pathLength: 1,
-              opacity: [0.3, 0.6, 0.3],
-              pathOffset: [0, 1, 0],
+    <div
+      style={{
+        position: 'absolute',
+        inset: 0,
+        overflow: 'hidden',
+        pointerEvents: 'none',
+        background: '#000',
+      }}
+      role="img"
+      aria-label="Animated cybercore grid background"
+    >
+      {/* Floor / Grid Effect */}
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          height: '60%',
+          background: `
+            linear-gradient(to top, 
+              rgba(255,215,0,0.03) 0%, 
+              rgba(255,215,0,0.01) 40%,
+              transparent 100%
+            )
+          `,
+          zIndex: 1,
+        }}
+      />
+      
+      {/* Main Column / Glow Effect */}
+      <div
+        style={{
+          position: 'absolute',
+          left: '50%',
+          top: '50%',
+          transform: 'translate(-50%, -50%)',
+          width: '40%',
+          height: '80%',
+          background: 'radial-gradient(ellipse at center, rgba(255,215,0,0.05), transparent 70%)',
+          filter: 'blur(60px)',
+          zIndex: 1,
+        }}
+      />
+
+      {/* Light Beams Container - Now with infinite loop */}
+      <div style={{ position: 'relative', width: '100%', height: '100%', zIndex: 2 }}>
+        {beams.map((beam) => (
+          <div
+            key={beam.id}
+            style={{
+              position: 'absolute',
+              bottom: '-20%',
+              height: '120%',
+              background: beam.type === 'secondary' 
+                ? 'linear-gradient(to top, rgba(255,215,0,0.2), rgba(255,215,0,0))'
+                : 'linear-gradient(to top, rgba(255,215,0,0.6), rgba(255,215,0,0))',
+              transform: 'skewX(-45deg)',
+              transformOrigin: 'bottom',
+              opacity: 0,
+              animation: 'riseAndFadeLoop 5s ease-in-out infinite',
+              ...beam.style,
             }}
-            transition={{
-              duration: 20 + Math.random() * 10,
-              repeat: Infinity,
-              ease: "linear",
-            }}
+            className="light-beam"
           />
         ))}
-      </svg>
+      </div>
+
+      {/* Horizontal Grid Lines - Always visible with pulse */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          zIndex: 0,
+        }}
+      >
+        {[...Array(10)].map((_, i) => (
+          <div
+            key={`h-${i}`}
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              top: `${(i + 1) * 10}%`,
+              height: '1px',
+              background: 'linear-gradient(to right, transparent, rgba(255,215,0,0.3), transparent)',
+              opacity: 0.15,
+              animation: 'pulse 4s ease-in-out infinite',
+              animationDelay: `${i * 0.4}s`,
+            }}
+            className="grid-line"
+          />
+        ))}
+      </div>
+
+      {/* Vertical Grid Lines - Always visible with pulse */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          zIndex: 0,
+        }}
+      >
+        {[...Array(10)].map((_, i) => (
+          <div
+            key={`v-${i}`}
+            style={{
+              position: 'absolute',
+              top: 0,
+              bottom: 0,
+              left: `${(i + 1) * 10}%`,
+              width: '1px',
+              background: 'linear-gradient(to bottom, transparent, rgba(255,215,0,0.3), transparent)',
+              opacity: 0.15,
+              animation: 'pulse 4s ease-in-out infinite',
+              animationDelay: `${i * 0.4 + 2}s`,
+            }}
+            className="grid-line"
+          />
+        ))}
+      </div>
+
+      {/* Cybercore Animation Styles */}
+      <style>{`
+        @keyframes riseAndFadeLoop {
+          0% {
+            opacity: 0;
+            transform: skewX(-45deg) translateY(100%) scaleY(0.5);
+          }
+          10% {
+            opacity: 1;
+            transform: skewX(-45deg) translateY(0%) scaleY(1);
+          }
+          90% {
+            opacity: 1;
+            transform: skewX(-45deg) translateY(0%) scaleY(1);
+          }
+          100% {
+            opacity: 0;
+            transform: skewX(-45deg) translateY(-100%) scaleY(0.5);
+          }
+        }
+
+        .light-beam {
+          animation: riseAndFadeLoop 6s ease-in-out infinite;
+        }
+
+        /* Staggered delays for beams */
+        .light-beam:nth-child(5n+1) {
+          animation-delay: 0s;
+        }
+        .light-beam:nth-child(5n+2) {
+          animation-delay: 1.2s;
+        }
+        .light-beam:nth-child(5n+3) {
+          animation-delay: 2.4s;
+        }
+        .light-beam:nth-child(5n+4) {
+          animation-delay: 3.6s;
+        }
+        .light-beam:nth-child(5n+5) {
+          animation-delay: 4.8s;
+        }
+
+        @keyframes pulse {
+          0%, 100% { 
+            opacity: 0.1;
+          }
+          50% { 
+            opacity: 0.25;
+          }
+        }
+
+        .grid-line {
+          animation: pulse 3s ease-in-out infinite;
+        }
+      `}</style>
     </div>
   );
 }
 
+// Main Hero Component
 export default function Hero() {
   const title = "ALkokab Tech";
   const words = title.split(" ");
@@ -67,17 +225,15 @@ export default function Hero() {
       overflow: 'hidden',
       background: '#000',
     }}>
-      {/* Animated Background Paths */}
-      <div className="absolute inset-0">
-        <FloatingPaths position={1} />
-        <FloatingPaths position={-1} />
-      </div>
+      {/* Cybercore Background */}
+      <CybercoreBackground beamCount={70} />
 
       {/* Subtle gradient overlay */}
       <div style={{
         position: 'absolute',
         inset: 0,
-        background: 'radial-gradient(ellipse at center, rgba(255,215,0,0.05), transparent 70%)',
+        background: 'radial-gradient(ellipse at center, rgba(255,215,0,0.03), transparent 70%)',
+        zIndex: 3,
       }} />
 
       {/* Content */}
@@ -107,6 +263,7 @@ export default function Hero() {
               background: 'rgba(255, 215, 0, 0.1)',
               border: '1px solid rgba(255, 215, 0, 0.2)',
               marginBottom: '24px',
+              backdropFilter: 'blur(10px)',
             }}
           >
             <span style={{ color: '#FFD700', fontSize: '0.875rem', fontWeight: '500' }}>
@@ -149,6 +306,7 @@ export default function Hero() {
                       WebkitBackgroundClip: 'text',
                       WebkitTextFillColor: 'transparent',
                       backgroundClip: 'text',
+                      textShadow: '0 0 40px rgba(255,215,0,0.1)',
                     }}
                   >
                     {letter}

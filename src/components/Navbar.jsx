@@ -22,6 +22,14 @@ function NavHeader() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Auto scroll to top when route changes
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+  }, [location.pathname]);
+
   const navLinks = [
     { href: "/", label: "Home" },
     { href: "/features", label: "Services" },
@@ -70,11 +78,10 @@ function NavHeader() {
             <div
               style={{
                 position: "relative",
-                width: "40px",
-                height: "40px",
+                width: "70px",
+                height: "70px",
                 borderRadius: "10px",
                 overflow: "hidden",
-                background: "rgba(255, 215, 0, 0.1)",
                 padding: "4px",
               }}
             >
@@ -190,6 +197,7 @@ function NavHeader() {
                 <Link
                   key={link.href}
                   to={link.href}
+                  onClick={() => setIsOpen(false)}
                   style={{
                     color: location.pathname === link.href ? "#FFD700" : "rgba(255, 255, 255, 0.8)",
                     textDecoration: "none",
@@ -200,13 +208,13 @@ function NavHeader() {
                     transition: "all 0.3s ease",
                     background: location.pathname === link.href ? "rgba(255, 215, 0, 0.1)" : "rgba(255, 255, 255, 0.03)",
                   }}
-                  onClick={() => setIsOpen(false)}
                 >
                   {link.label}
                 </Link>
               ))}
               <Link
                 to="/contact"
+                onClick={() => setIsOpen(false)}
                 style={{
                   padding: "14px 24px",
                   borderRadius: "50px",
@@ -219,7 +227,6 @@ function NavHeader() {
                   marginTop: "8px",
                   transition: "all 0.3s ease",
                 }}
-                onClick={() => setIsOpen(false)}
               >
                 Get Started →
               </Link>
